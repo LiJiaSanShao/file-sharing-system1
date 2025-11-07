@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/1.0.0.0.1.html"
+    }
+  ]
+}

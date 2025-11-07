@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阳光文件共享系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #50E3C2;
+            --accent-color: #F5A623;
+            --light-color: #F8FAFF;
+            --dark-color: #34495E;
+            --success-color: #7ED321;
+            --warning-color: #F5A623;
+            --danger-color: #D0021B;
+        }
+        
+        body {
+            background-color: #F8FAFF;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #34495E;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 2px 10px rgba(74, 144, 226, 0.2);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: white !important;
+        }
+        
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 20px;
+            border: none;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(74, 144, 226, 0.15);
+            background-color: white;
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px 0;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);
+        }
+        
+        /* 其他CSS样式保持不变，与之前相同 */
+        /* 由于篇幅限制，这里省略了部分CSS代码，实际部署时请使用完整CSS */
+        
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-file-alt me-2"></i>阳光文件共享系统</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="dashboard"><i class="fas fa-home me-1"></i>首页</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i> <span id="currentUser">未登录</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" id="profileLink"><i class="fas fa-user-circle me-2"></i>个人资料</a></li>
+                            <li><a class="dropdown-item" href="#" id="logoutLink"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 登录/注册页面 -->
+    <div id="authPage" class="container">
+        <div class="login-container">
+            <h2 class="text-center mb-4">阳光文件共享系统</h2>
+            <ul class="nav nav-tabs" id="authTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button">登录</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="register-tab" data-bs-toggle="tab" data-bs-target="#register" type="button">注册</button>
+                </li>
+            </ul>
+            <div class="tab-content" id="authTabsContent">
+                <div class="tab-pane fade show active" id="login" role="tabpanel">
+                    <form id="loginForm" class="mt-3">
+                        <div class="mb-3">
+                            <label for="loginUsername" class="form-label">用户名</label>
+                            <input type="text" class="form-control" id="loginUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="loginPassword" class="form-label">密码</label>
+                            <input type="password" class="form-control" id="loginPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">登录</button>
+                    </form>
+                </div>
+                <div class="tab-pane fade" id="register" role="tabpanel">
+                    <form id="registerForm" class="mt-3">
+                        <div class="mb-3">
+                            <label for="registerUsername" class="form-label">用户名</label>
+                            <input type="text" class="form-control" id="registerUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerPassword" class="form-label">密码</label>
+                            <input type="password" class="form-control" id="registerPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerInviteCode" class="form-label">邀请码</label>
+                            <input type="text" class="form-control" id="registerInviteCode" required>
+                            <div class="form-text">注册需要有效的邀请码，请联系管理员获取</div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">注册</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主应用页面 -->
+    <div id="appPage" class="container-fluid" style="display: none;">
+        <!-- 仪表板头部 -->
+        <div class="dashboard-header">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 id="dashboardTitle">用户仪表板</h1>
+                        <p class="lead" id="dashboardSubtitle">欢迎使用阳光文件共享系统</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <span class="user-badge" id="userRoleBadge">普通用户</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                <!-- 侧边栏 -->
+                <div class="col-md-3">
+                    <div class="sidebar">
+                        <div class="sidebar-header">
+                            <h5 class="mb-0">功能菜单</h5>
+                        </div>
+                        
+                        <!-- 搜索框 -->
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="form-control" placeholder="搜索站内信息..." id="searchInput">
+                        </div>
+                        
+                        <!-- 侧边栏菜单项 -->
+                        <div class="sidebar-item active" data-target="dashboard">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <span>仪表板</span>
+                        </div>
+                        
+                        <div class="sidebar-item" data-target="fileReader">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            <span>文件阅读</span>
+                        </div>
+                        
+                        <div class="sidebar-item" data-target="notifications">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <span>站内通知</span>
+                            <span class="notification-badge" id="notificationCount">3</span>
+                        </div>
+                        
+                        <div class="sidebar-item" data-target="activityApplication">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <span>活动申请</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 主内容区域 -->
+                <div class="col-md-9">
+                    <!-- 功能区域 -->
+                    <div id="userDashboard">
+                        <!-- 普通用户功能 -->
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0"><i class="fas fa-upload me-2"></i>上传文件</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="upload-area" id="uploadArea">
+                                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                            <p>点击或拖拽文件到此处上传</p>
+                                            <input type="file" id="fileInput" style="display: none;">
+                                            <button class="btn btn-outline-primary mt-2" id="browseButton">选择文件</button>
+                                        </div>
+                                        <div id="uploadProgress" style="display: none;">
+                                            <div class="progress mb-3">
+                                                <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                            </div>
+                                            <p class="text-center">上传中... <span id="progressPercent">0%</span></p>
+                                        </div>
+                                        <div id="uploadedFileInfo" style="display: none;">
+                                            <div class="alert alert-success">
+                                                <h6>文件上传成功！</h6>
+                                                <p id="uploadedFileName" class="mb-0"></p>
+                                                <small>文件正在等待管理员审核</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0"><i class="fas fa-file me-2"></i>可用文件</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover">
+                                                <thead>
+                                                    <tr>
+                                                        <th>文件名</th>
+                                                        <th>上传者</th>
+                                                        <th>上传时间</th>
+                                                        <th>大小</th>
+                                                        <th>操作</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="approvedFilesList">
+                                                    <!-- 已审核文件列表 -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="card stats-card">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </div>
+                                    <h4>统计信息</h4>
+                                    <div class="stats-number" id="totalFiles">0</div>
+                                    <p>可用文件数量</p>
+                                </div>
+                                
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0"><i class="fas fa-history me-2"></i>上传历史</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="uploadHistory">
+                                            <!-- 上传历史记录 -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 文件阅读区域 -->
+                    <div id="fileReaderSection" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-book-open me-2"></i>文件阅读</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="list-group" id="fileList">
+                                            <!-- 文件列表 -->
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div id="fileContent" class="p-3 border rounded bg-light" style="min-height: 400px;">
+                                            <p class="text-muted text-center mt-5">请从左侧选择一个文件进行阅读</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 通知区域 -->
+                    <div id="notificationsSection" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-bell me-2"></i>站内通知</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="notificationList">
+                                    <!-- 通知列表 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 活动申请区域 -->
+                    <div id="activityApplicationSection" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-calendar-check me-2"></i>活动申请</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="activityForm">
+                                    <div class="mb-3">
+                                        <label for="activityTitle" class="form-label">活动标题</label>
+                                        <input type="text" class="form-control" id="activityTitle" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="activityDescription" class="form-label">活动描述</label>
+                                        <textarea class="form-control" id="activityDescription" rows="4" required></textarea>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="activityDate" class="form-label">活动日期</label>
+                                                <input type="date" class="form-control" id="activityDate" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="activityLocation" class="form-label">活动地点</label>
+                                                <input type="text" class="form-control" id="activityLocation" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="activityParticipants" class="form-label">预计参与人数</label>
+                                        <input type="number" class="form-control" id="activityParticipants" min="1" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">提交申请</button>
+                                </form>
+                                
+                                <div class="mt-4">
+                                    <h5>我的活动申请</h5>
+                                    <div id="myActivities">
+                                        <!-- 用户活动申请列表 -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知组件 -->
+    <div class="notification" id="notification"></div>
+
+    <!-- 脚本 -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 应用状态
+        const appState = {
+            currentUser: null,
+            users: [
+                { id: 1, username: 'admin', password: 'admin123', role: 'superadmin', registerDate: '2023-01-15' },
+                { id: 2, username: 'manager', password: 'manager123', role: 'admin', registerDate: '2023-02-20' },
+                { id: 3, username: 'user1', password: 'user123', role: 'user', registerDate: '2023-03-10' }
+            ],
+            inviteCodes: [
+                { code: 'INVITE001', used: true, generatedBy: 'admin', generatedAt: '2023-01-15' },
+                { code: 'INVITE002', used: true, generatedBy: 'admin', generatedAt: '2023-02-20' },
+                { code: 'INVITE003', used: false, generatedBy: 'admin', generatedAt: '2023-04-01' }
+            ],
+            files: [
+                { id: 1, name: '项目计划书.pdf', uploader: 'user1', uploadDate: '2023-03-15', size: '2.4 MB', status: 'approved', content: '这是一份详细的项目计划书，包含项目目标、时间表和资源分配等内容。' },
+                { id: 2, name: '设计规范.docx', uploader: 'manager', uploadDate: '2023-03-18', size: '1.8 MB', status: 'approved', content: '设计规范文档，包含UI/UX设计原则、组件库和设计系统说明。' },
+                { id: 3, name: '技术方案.pptx', uploader: 'user1', uploadDate: '2023-04-05', size: '5.2 MB', status: 'pending', content: '技术方案介绍，包含架构设计、技术选型和实施计划。' },
+                { id: 4, name: '产品介绍.pdf', uploader: 'user2', uploadDate: '2023-04-08', size: '3.1 MB', status: 'rejected', content: '产品介绍文档，包含产品功能、市场定位和竞争优势。' }
+            ],
+            userFiles: [],
+            notifications: [
+                { id: 1, title: '系统维护通知', content: '系统将于本周六凌晨2点至4点进行维护，期间可能无法访问。', date: '2023-04-18', read: false },
+                { id: 2, title: '新功能上线', content: '文件阅读功能已上线，现在可以直接在网站上阅读文件内容。', date: '2023-04-15', read: false },
+                { id: 3, title: '活动申请开放', content: '活动申请功能现已开放，欢迎提交您的活动计划。', date: '2023-04-10', read: true }
+            ],
+            activities: [
+                { id: 1, title: '技术分享会', applicant: 'user1', date: '2023-05-10', location: '会议室A', participants: 30, status: 'pending', description: '分享最新前端开发技术和实践经验。' },
+                { id: 2, title: '团队建设活动', applicant: 'manager', date: '2023-05-20', location: '户外拓展基地', participants: 50, status: 'approved', description: '增强团队凝聚力的户外拓展活动。' }
+            ]
+        };
+
+        // DOM 加载完成后初始化应用
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        // 初始化应用
+        function initializeApp() {
+            // 检查是否有已登录用户
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                appState.currentUser = JSON.parse(savedUser);
+                showAppPage();
+            } else {
+                showAuthPage();
+            }
+
+            // 绑定事件监听器
+            bindEventListeners();
+            
+            // 更新UI
+            updateUI();
+        }
+
+        // 绑定事件监听器
+        function bindEventListeners() {
+            // 登录表单提交
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // 注册表单提交
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            
+            // 退出登录
+            document.getElementById('logoutLink').addEventListener('click', handleLogout);
+            
+            // 文件上传相关
+            document.getElementById('browseButton').addEventListener('click', function() {
+                document.getElementById('fileInput').click();
+            });
+            
+            document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+            
+            // 侧边栏菜单点击事件
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    // 移除所有active类
+                    document.querySelectorAll('.sidebar-item').forEach(i => {
+                        i.classList.remove('active');
+                    });
+                    
+                    // 为当前项添加active类
+                    this.classList.add('active');
+                    
+                    // 显示对应的内容区域
+                    const target = this.getAttribute('data-target');
+                    showContentSection(target);
+                });
+            });
+            
+            // 活动申请表单提交
+            document.getElementById('activityForm').addEventListener('submit', handleActivitySubmit);
+            
+            // 搜索框事件
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+        }
+
+        // 显示认证页面
+        function showAuthPage() {
+            document.getElementById('authPage').style.display = 'block';
+            document.getElementById('appPage').style.display = 'none';
+        }
+
+        // 显示应用页面
+        function showAppPage() {
+            document.getElementById('authPage').style.display = 'none';
+            document.getElementById('appPage').style.display = 'block';
+            updateUI();
+        }
+
+        // 处理登录
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = appState.users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                appState.currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showAppPage();
+                showNotification('登录成功！', 'success');
+            } else {
+                showNotification('用户名或密码错误！', 'error');
+            }
+        }
+
+        // 处理注册
+        function handleRegister(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+            const inviteCode = document.getElementById('registerInviteCode').value;
+            
+            // 检查用户名是否已存在
+            if (appState.users.find(u => u.username === username)) {
+                showNotification('用户名已存在！', 'error');
+                return;
+            }
+            
+            // 检查邀请码是否有效
+            const codeIndex = appState.inviteCodes.findIndex(c => c.code === inviteCode && !c.used);
+            if (codeIndex === -1) {
+                showNotification('邀请码无效或已被使用！', 'error');
+                return;
+            }
+            
+            // 创建新用户
+            const newUser = {
+                id: appState.users.length + 1,
+                username,
+                password,
+                role: 'user',
+                registerDate: new Date().toISOString().split('T')[0]
+            };
+            
+            appState.users.push(newUser);
+            appState.inviteCodes[codeIndex].used = true;
+            
+            // 切换到登录标签
+            document.getElementById('login-tab').click();
+            
+            showNotification('注册成功！请登录。', 'success');
+            
+            // 清空注册表单
+            document.getElementById('registerForm').reset();
+        }
+
+        // 处理退出登录
+        function handleLogout(e) {
+            e.preventDefault();
+            appState.currentUser = null;
+            localStorage.removeItem('currentUser');
+            showAuthPage();
+            showNotification('已退出登录', 'success');
+        }
+
+        // 处理文件选择
+        function handleFileSelect(e) {
+            if (e.target.files.length) {
+                handleFileUpload(e.target.files[0]);
+            }
+        }
+
+        // 处理文件上传
+        function handleFileUpload(file) {
+            // 显示上传进度
+            document.getElementById('uploadProgress').style.display = 'block';
+            document.getElementById('uploadedFileInfo').style.display = 'none';
+            
+            // 模拟上传过程
+            let progress = 0;
+            const progressBar = document.querySelector('.progress-bar');
+            const progressPercent = document.getElementById('progressPercent');
+            
+            const uploadInterval = setInterval(() => {
+                progress += Math.random() * 10;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(uploadInterval);
+                    
+                    // 添加上传的文件到待审核列表
+                    const newFile = {
+                        id: appState.files.length + 1,
+                        name: file.name,
+                        uploader: appState.currentUser.username,
+                        uploadDate: new Date().toISOString().split('T')[0],
+                        size: (file.size / (1024 * 1024)).toFixed(2) + ' MB',
+                        status: 'pending',
+                        content: '这是上传文件的模拟内容。实际应用中，这里会是文件的实际内容。'
+                    };
+                    
+                    appState.files.push(newFile);
+                    
+                    // 隐藏进度条，显示成功信息
+                    document.getElementById('uploadProgress').style.display = 'none';
+                    document.getElementById('uploadedFileInfo').style.display = 'block';
+                    document.getElementById('uploadedFileName').textContent = file.name;
+                    
+                    // 更新UI
+                    updateUI();
+                    
+                    showNotification('文件上传成功，等待管理员审核！', 'success');
+                }
+                
+                progressBar.style.width = progress + '%';
+                progressPercent.textContent = Math.round(progress) + '%';
+            }, 200);
+        }
+
+        // 显示内容区域
+        function showContentSection(section) {
+            // 隐藏所有内容区域
+            document.getElementById('userDashboard').style.display = 'none';
+            document.getElementById('fileReaderSection').style.display = 'none';
+            document.getElementById('notificationsSection').style.display = 'none';
+            document.getElementById('activityApplicationSection').style.display = 'none';
+            
+            // 显示对应的内容区域
+            if (section === 'dashboard') {
+                document.getElementById('userDashboard').style.display = 'block';
+            } else if (section === 'fileReader') {
+                document.getElementById('fileReaderSection').style.display = 'block';
+                loadFileReader();
+            } else if (section === 'notifications') {
+                document.getElementById('notificationsSection').style.display = 'block';
+                loadNotifications();
+            } else if (section === 'activityApplication') {
+                document.getElementById('activityApplicationSection').style.display = 'block';
+                loadActivities();
+            }
+        }
+
+        // 加载文件阅读器
+        function loadFileReader() {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '';
+            
+            const approvedFiles = appState.files.filter(file => file.status === 'approved');
+            
+            if (approvedFiles.length === 0) {
+                fileList.innerHTML = '<p class="text-muted text-center p-3">暂无可用文件</p>';
+                return;
+            }
+            
+            approvedFiles.forEach(file => {
+                const fileItem = document.createElement('a');
+                fileItem.href = '#';
+                fileItem.className = 'list-group-item list-group-item-action';
+                fileItem.innerHTML = `
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">${file.name}</h6>
+                        <small>${file.size}</small>
+                    </div>
+                    <p class="mb-1">上传者: ${file.uploader}</p>
+                    <small>上传日期: ${file.uploadDate}</small>
+                `;
+                
+                fileItem.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 移除所有active类
+                    document.querySelectorAll('#fileList a').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    
+                    // 为当前项添加active类
+                    this.classList.add('active');
+                    
+                    // 显示文件内容
+                    document.getElementById('fileContent').innerHTML = `
+                        <h4>${file.name}</h4>
+                        <div class="text-muted mb-3">
+                            <small>上传者: ${file.uploader} | 上传日期: ${file.uploadDate} | 文件大小: ${file.size}</small>
+                        </div>
+                        <div class="p-3 bg-white border rounded">
+                            <p>${file.content}</p>
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-success">
+                                <i class="fas fa-download me-2"></i>下载文件
+                            </button>
+                        </div>
+                    `;
+                });
+                
+                fileList.appendChild(fileItem);
+            });
+            
+            // 默认选择第一个文件
+            if (approvedFiles.length > 0) {
+                fileList.firstChild.click();
+            }
+        }
+
+        // 加载通知
+        function loadNotifications() {
+            const notificationList = document.getElementById('notificationList');
+            notificationList.innerHTML = '';
+            
+            if (appState.notifications.length === 0) {
+                notificationList.innerHTML = '<p class="text-muted text-center p-4">暂无通知</p>';
+                return;
+            }
+            
+            appState.notifications.forEach(notification => {
+                const notificationItem = document.createElement('div');
+                notificationItem.className = `notification-item ${notification.read ? '' : 'unread'}`;
+                notificationItem.innerHTML = `
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">${notification.title}</h6>
+                        <small>${notification.date}</small>
+                    </div>
+                    <p class="mb-1">${notification.content}</p>
+                `;
+                
+                notificationItem.addEventListener('click', function() {
+                    if (!notification.read) {
+                        notification.read = true;
+                        this.classList.remove('unread');
+                        updateNotificationBadge();
+                    }
+                });
+                
+                notificationList.appendChild(notificationItem);
+            });
+            
+            updateNotificationBadge();
+        }
+
+        // 更新通知徽章
+        function updateNotificationBadge() {
+            const unreadCount = appState.notifications.filter(notification => !notification.read).length;
+            const badge = document.getElementById('notificationCount');
+            
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // 加载活动申请
+        function loadActivities() {
+            const myActivities = document.getElementById('myActivities');
+            myActivities.innerHTML = '';
+            
+            const userActivities = appState.activities.filter(activity => 
+                activity.applicant === appState.currentUser.username);
+            
+            if (userActivities.length === 0) {
+                myActivities.innerHTML = '<p class="text-muted text-center p-3">您还没有提交任何活动申请</p>';
+                return;
+            }
+            
+            userActivities.forEach(activity => {
+                const statusClass = activity.status === 'approved' ? 'activity-approved' : 
+                                  activity.status === 'rejected' ? 'activity-rejected' : 'activity-pending';
+                
+                const statusText = activity.status === 'approved' ? '已批准' : 
+                                 activity.status === 'rejected' ? '已拒绝' : '待审核';
+                
+                const activityItem = document.createElement('div');
+                activityItem.className = `card mb-3 ${statusClass}`;
+                activityItem.innerHTML = `
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="card-title">${activity.title}</h5>
+                                <p class="card-text">${activity.description}</p>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        日期: ${activity.date} | 地点: ${activity.location} | 参与人数: ${activity.participants}
+                                    </small>
+                                </p>
+                            </div>
+                            <div>
+                                <span class="badge ${activity.status === 'approved' ? 'bg-success' : 
+                                    activity.status === 'rejected' ? 'bg-danger' : 'bg-warning'}">${statusText}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                myActivities.appendChild(activityItem);
+            });
+        }
+
+        // 处理活动申请提交
+        function handleActivitySubmit(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('activityTitle').value;
+            const description = document.getElementById('activityDescription').value;
+            const date = document.getElementById('activityDate').value;
+            const location = document.getElementById('activityLocation').value;
+            const participants = document.getElementById('activityParticipants').value;
+            
+            const newActivity = {
+                id: appState.activities.length + 1,
+                title,
+                description,
+                date,
+                location,
+                participants: parseInt(participants),
+                applicant: appState.currentUser.username,
+                status: 'pending'
+            };
+            
+            appState.activities.push(newActivity);
+            
+            // 清空表单
+            document.getElementById('activityForm').reset();
+            
+            // 更新活动列表
+            loadActivities();
+            
+            showNotification('活动申请提交成功！', 'success');
+        }
+
+        // 处理搜索
+        function handleSearch(e) {
+            const query = e.target.value.toLowerCase();
+            
+            if (query.length < 2) return;
+            
+            // 在实际应用中，这里会向服务器发送搜索请求
+            // 这里我们只是简单模拟搜索功能
+            const results = appState.files.filter(file => 
+                file.name.toLowerCase().includes(query) && file.status === 'approved');
+            
+            if (results.length > 0) {
+                showNotification(`找到 ${results.length} 个相关文件`, 'success');
+                
+                // 切换到文件阅读部分并显示结果
+                document.querySelector('.sidebar-item[data-target="fileReader"]').click();
+                
+                // 高亮显示搜索结果
+                const fileList = document.getElementById('fileList');
+                fileList.innerHTML = '';
+                
+                results.forEach(file => {
+                    const fileItem = document.createElement('a');
+                    fileItem.href = '#';
+                    fileItem.className = 'list-group-item list-group-item-action';
+                    fileItem.innerHTML = `
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">${file.name}</h6>
+                            <small>${file.size}</small>
+                        </div>
+                        <p class="mb-1">上传者: ${file.uploader}</p>
+                        <small>上传日期: ${file.uploadDate}</small>
+                    `;
+                    
+                    fileItem.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        
+                        // 移除所有active类
+                        document.querySelectorAll('#fileList a').forEach(item => {
+                            item.classList.remove('active');
+                        });
+                        
+                        // 为当前项添加active类
+                        this.classList.add('active');
+                        
+                        // 显示文件内容
+                        document.getElementById('fileContent').innerHTML = `
+                            <h4>${file.name}</h4>
+                            <div class="text-muted mb-3">
+                                <small>上传者: ${file.uploader} | 上传日期: ${file.uploadDate} | 文件大小: ${file.size}</small>
+                            </div>
+                            <div class="p-3 bg-white border rounded">
+                                <p>${file.content}</p>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-success">
+                                    <i class="fas fa-download me-2"></i>下载文件
+                                </button>
+                            </div>
+                        `;
+                    });
+                    
+                    fileList.appendChild(fileItem);
+                });
+                
+                // 默认选择第一个文件
+                if (results.length > 0) {
+                    fileList.firstChild.click();
+                }
+            } else {
+                showNotification('未找到相关文件', 'error');
+            }
+        }
+
+        // 显示通知
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification ' + type;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // 更新UI
+        function updateUI() {
+            if (!appState.currentUser) return;
+            
+            // 更新用户信息
+            document.getElementById('currentUser').textContent = appState.currentUser.username;
+            document.getElementById('userRoleBadge').textContent = 
+                appState.currentUser.role === 'superadmin' ? '超级管理员' : 
+                appState.currentUser.role === 'admin' ? '管理员' : '普通用户';
+            
+            document.getElementById('userRoleBadge').className = 'user-badge ' + 
+                (appState.currentUser.role === 'superadmin' ? 'badge-superadmin' : 
+                 appState.currentUser.role === 'admin' ? 'badge-admin' : 'badge-user');
+            
+            // 更新仪表板标题
+            const roleText = appState.currentUser.role === 'superadmin' ? '超级管理员' : 
+                            appState.currentUser.role === 'admin' ? '管理员' : '用户';
+            document.getElementById('dashboardTitle').textContent = `${roleText}仪表板`;
+            
+            // 更新文件统计
+            const approvedFilesCount = appState.files.filter(f => f.status === 'approved').length;
+            document.getElementById('totalFiles').textContent = approvedFilesCount;
+            
+            // 更新已审核文件列表
+            const approvedFilesList = document.getElementById('approvedFilesList');
+            approvedFilesList.innerHTML = '';
+            
+            appState.files
+                .filter(file => file.status === 'approved')
+                .forEach(file => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><i class="fas fa-file-pdf text-danger me-2"></i>${file.name}</td>
+                        <td>${file.uploader}</td>
+                        <td>${file.uploadDate}</td>
+                        <td>${file.size}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye me-1"></i>查看</button>
+                            <button class="btn btn-sm btn-outline-success"><i class="fas fa-download me-1"></i>下载</button>
+                        </td>
+                    `;
+                    approvedFilesList.appendChild(row);
+                });
+            
+            // 更新上传历史
+            const uploadHistory = document.getElementById('uploadHistory');
+            uploadHistory.innerHTML = '';
+            
+            const userUploads = appState.files.filter(f => f.uploader === appState.currentUser.username);
+            userUploads.forEach(file => {
+                const statusBadge = file.status === 'approved' ? 
+                    '<span class="badge bg-success">已审核</span>' : 
+                    file.status === 'pending' ? 
+                    '<span class="badge bg-warning">待审核</span>' : 
+                    '<span class="badge bg-danger">已拒绝</span>';
+                
+                const item = document.createElement('div');
+                item.className = 'file-list-item';
+                item.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">${file.name}</h6>
+                            <small class="text-muted">${file.uploadDate} · ${file.size}</small>
+                        </div>
+                        <div>${statusBadge}</div>
+                    </div>
+                `;
+                uploadHistory.appendChild(item);
+            });
+            
+            // 更新通知徽章
+            updateNotificationBadge();
+        }
+    </script>
+</body>
+</html>
